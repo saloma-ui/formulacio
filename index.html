@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <title>Pràctica de formulació: compostos binaris, hidròxids i altres</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f4f4f8;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .app {
+      background: #ffffff;
+      max-width: 760px;
+      width: 100%;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      padding: 24px 24px 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px 0;
+      text-align: center;
+      font-size: 1.4rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-bottom: 18px;
+      color: #555;
+      font-size: 0.9rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+    }
+
+    .controls-group label {
+      font-size: 0.9rem;
+      color: #333;
+    }
+
+    .controls-group input[type="checkbox"] {
+      margin-right: 4px;
+    }
+
+    select {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    .card {
+      border-radius: 12px;
+      border: 1px solid #e0e0e5;
+      padding: 16px 14px 14px;
+      margin-bottom: 14px;
+      background: #fafbff;
+    }
+
+    .label {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    #question-text {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    #answer-input {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-top: 4px;
+    }
+
+    #answer-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+    }
+
+    .buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.05s ease, box-shadow 0.1s ease, background 0.2s ease;
+    }
+
+    #check-btn {
+      background: #2563eb;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    #check-btn:hover {
+      background: #1d4ed8;
+    }
+
+    #next-btn {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    #next-btn:hover {
+      background: #d1d5db;
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    #feedback {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      min-height: 1.2em;
+    }
+
+    #feedback strong {
+      font-weight: 600;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #444;
+      margin-top: 6px;
+    }
+
+    #score {
+      font-weight: 600;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #777;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 480px) {
+      .controls {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .controls-group {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Formulació: binaris, hidròxids i altres compostos</h1>
+    <div class="subtitle">Practica nom ↔ fórmula. En molts casos s’accepten tant la forma stock com la sistemàtica.</div>
+
+    <div class="controls">
+      <div class="controls-group">
+        <label><input type="checkbox" id="type-binary" checked> Compostos binaris</label>
+        <label><input type="checkbox" id="type-hydroxide" checked> Hidròxids</label>
+        <label><input type="checkbox" id="type-other" checked> Altres compostos habituals</label>
+      </div>
+      <div class="controls-group">
+        <label for="direction-select">Tipus de pregunta:</label>
+        <select id="direction-select">
+          <option value="mixed">Barrejat</option>
+          <option value="name">Nom → fórmula</option>
+          <option value="formula">Fórmula → nom</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Enunciat</div>
+      <div id="question-text">
+        Prem «Nova pregunta» per començar.
+      </div>
+
+      <div class="label" id="answer-label">Resposta</div>
+      <input id="answer-input" type="text" placeholder="Escriu la teva resposta…">
+
+      <div class="buttons">
+        <button id="check-btn">Comprova</button>
+        <button id="next-btn">Nova pregunta</button>
+      </div>
+
+      <div id="feedback"></div>
+      <div class="hint">
+        Per a fórmules, respecta majúscules i minúscules (NaCl, Ca(OH)₂…).<br>
+        Per als noms, la correcció no té en compte majúscules ni accents i, en alguns compostos, admet diverses formes (p. ex. «òxid de carbon(IV)» / «diòxid de carboni»).
+      </div>
+    </div>
+
+    <div class="score-row">
+      <div id="score">Encerts: 0 / 0 (0%)</div>
+      <div>Intents totals</div>
+    </div>
+  </div>
+
+  <script>
+    const compounds = [
+      // ===== Compostos binaris (halurs, òxids, sulfur, hidrurs…) =====
+      {
+        type: "binary",
+        formula: "NaCl",
+        names: ["clorur de sodi", "sal comuna", "sal de taula"]
+      },
+      {
+        type: "binary",
+        formula: "KCl",
+        names: ["clorur de potassi"]
+      },
+      {
+        type: "binary",
+        formula: "CaO",
+        names: ["òxid de calci", "monòxid de calci"]
+      },
+      {
+        type: "binary",
+        formula: "MgO",
+        names: ["òxid de magnesi", "monòxid de magnesi"]
+      },
+      {
+        type: "binary",
+        formula: "FeO",
+        names: ["òxid de ferro(II)", "monòxid de ferro"]
+      },
+      {
+        type: "binary",
+        formula: "Fe2O3",
+        names: ["òxid de ferro(III)", "triòxid de diferro"]
+      },
+      {
+        type: "binary",
+        formula: "Cu2O",
+        names: ["òxid de coure(I)", "monòxid de dicoure"]
+      },
+      {
+        type: "binary",
+        formula: "CuO",
+        names: ["òxid de coure(II)", "monòxid de coure"]
+      },
+      {
+        type: "binary",
+        formula: "Al2O3",
+        names: ["òxid d’alumini", "triòxid de dialumini"]
+      },
+      {
+        type: "binary",
+        formula: "CO",
+        names: ["òxid de carbon(II)", "monòxid de carboni"]
+      },
+      {
+        type: "binary",
+        formula: "CO2",
+        names: ["òxid de carbon(IV)", "diòxid de carboni"]
+      },
+      {
+        type: "binary",
+        formula: "SO2",
+        names: ["òxid de sofre(IV)", "diòxid de sofre"]
+      },
+      {
+        type: "binary",
+        formula: "SO3",
+        names: ["òxid de sofre(VI)", "triòxid de sofre"]
+      },
+      {
+        type: "binary",
+        formula: "NO",
+        names: ["òxid de nitrogen(II)", "monòxid de nitrogen"]
+      },
+      {
+        type: "binary",
+        formula: "NO2",
+        names: ["òxid de nitrogen(IV)", "diòxid de nitrogen"]
+      },
+      {
+        type: "binary",
+        formula: "N2O",
+        names: ["òxid de nitrogen(I)", "monòxid de dinitrogen"]
+      },
+      {
+        type: "binary",
+        formula: "N2O3",
+        names: ["òxid de nitrogen(III)", "triòxid de dinitrogen"]
+      },
+      {
+        type: "binary",
+        formula: "N2O5",
+        names: ["òxid de nitrogen(V)", "pentaòxid de dinitrogen"]
+      },
+      {
+        type: "binary",
+        formula: "HCl",
+        names: ["clorur d’hidrogen", "àcid clorhídric"]
+      },
+      {
+        type: "binary",
+        formula: "HF",
+        names: ["fluorur d’hidrogen", "àcid fluorhídric"]
+      },
+      {
+        type: "binary",
+        formula: "HBr",
+        names: ["bromur d’hidrogen", "àcid bromhídric"]
+      },
+      {
+        type: "binary",
+        formula: "HI",
+        names: ["iodur d’hidrogen", "àcid iodhídric"]
+      },
+      {
+        type: "binary",
+        formula: "H2S",
+        names: ["sulfur d’hidrogen", "àcid sulfhídric"]
+      },
+      {
+        type: "binary",
+        formula: "Na2S",
+        names: ["sulfur de sodi", "disulfur de disodi"]
+      },
+      {
+        type: "binary",
+        formula: "CaS",
+        names: ["sulfur de calci"]
+      },
+      {
+        type: "binary",
+        formula: "NaH",
+        names: ["hidrur de sodi", "monohidrur de sodi"]
+      },
+      {
+        type: "binary",
+        formula: "CaH2",
+        names: ["hidrur de calci", "dihidrur de calci"]
+      },
+
+      // ===== Hidròxids =====
+      {
+        type: "hydroxide",
+        formula: "NaOH",
+        names: ["hidròxid de sodi", "sosa càustica"]
+      },
+      {
+        type: "hydroxide",
+        formula: "KOH",
+        names: ["hidròxid de potassi"]
+      },
+      {
+        type: "hydroxide",
+        formula: "Ca(OH)2",
+        names: ["hidròxid de calci"]
+      },
+      {
+        type: "hydroxide",
+        formula: "Mg(OH)2",
+        names: ["hidròxid de magnesi"]
+      },
+      {
+        type: "hydroxide",
+        formula: "Al(OH)3",
+        names: ["hidròxid d’alumini"]
+      },
+      {
+        type: "hydroxide",
+        formula: "Fe(OH)2",
+        names: ["hidròxid de ferro(II)"]
+      },
+      {
+        type: "hydroxide",
+        formula: "Fe(OH)3",
+        names: ["hidròxid de ferro(III)"]
+      },
+      {
+        type: "hydroxide",
+        formula: "Cu(OH)2",
+        names: ["hidròxid de coure(II)"]
+      },
+      {
+        type: "hydroxide",
+        formula: "Zn(OH)2",
+        names: ["hidròxid de zinc"]
+      },
+      {
+        type: "hydroxide",
+        formula: "Pb(OH)2",
+        names: ["hidròxid de plom(II)"]
+      },
+
+      // ===== Altres compostos habituals (aigua, oxoàcids, orgànics senzills…) =====
+      {
+        type: "other",
+        formula: "H2O",
+        names: ["aigua", "òxid de dihidrogen", "monòxid de dihidrogen"]
+      },
+      {
+        type: "other",
+        formula: "CH3COOH",
+        names: ["àcid acètic", "àcid etanoic"]
+      },
+      {
+        type: "other",
+        formula: "H2SO4",
+        names: ["àcid sulfúric"]
+      },
+      {
+        type: "other",
+        formula: "O2",
+        names: ["oxigen", "dioxygen"]
+      },
+      {
+        type: "other",
+        formula: "HNO3",
+        names: ["àcid nítric"]
+      },
+      {
+        type: "other",
+        formula: "H2CO3",
+        names: ["àcid carbònic"]
+      },
+      {
+        type: "other",
+        formula: "NH3",
+        names: ["amoníac"]
+      },
+      {
+        type: "other",
+        formula: "C2H5OH",
+        names: ["etanol", "alcohol etílic"]
+      },
+      {
+        type: "other",
+        formula: "C3H8",
+        names: ["propà"]
+      },
+      {
+        type: "other",
+        formula: "CH3OH",
+        names: ["metanol", "alcohol metílic"]
+      },
+      {
+        type: "other",
+        formula: "O3",
+        names: ["ozó"]
+      },
+      {
+        type: "other",
+        formula: "NaClO",
+        names: ["hipoclorit de sodi", "lleixiu"]
+      },
+      {
+        type: "other",
+        formula: "CH4",
+        names: ["metà"]
+      },
+      {
+        type: "other",
+        formula: "Cl2",
+        names: ["clor", "diclor"]
+      }
+    ];
+
+    let currentCompound = null;
+    let currentMode = "nameToFormula"; // o "formulaToName"
+    const stats = { total: 0, correct: 0 };
+
+    function getSelectedTypes() {
+      const includeBinary = document.getElementById("type-binary").checked;
+      const includeHydroxide = document.getElementById("type-hydroxide").checked;
+      const includeOther = document.getElementById("type-other").checked;
+      return { includeBinary, includeHydroxide, includeOther };
+    }
+
+    function getFilteredCompounds() {
+      const { includeBinary, includeHydroxide, includeOther } = getSelectedTypes();
+      return compounds.filter(c =>
+        (c.type === "binary" && includeBinary) ||
+        (c.type === "hydroxide" && includeHydroxide) ||
+        (c.type === "other" && includeOther)
+      );
+    }
+
+    function chooseMode() {
+      const value = document.getElementById("direction-select").value;
+      if (value === "name") return "nameToFormula";
+      if (value === "formula") return "formulaToName";
+      // Barrejat
+      return Math.random() < 0.5 ? "nameToFormula" : "formulaToName";
+    }
+
+    function normalizeName(str) {
+      return str
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "") // treu accents
+        .replace(/\s+/g, " "); // comprimeix espais
+    }
+
+    function updateScore() {
+      const scoreEl = document.getElementById("score");
+      if (stats.total === 0) {
+        scoreEl.textContent = "Encerts: 0 / 0 (0%)";
+        return;
+      }
+      const percent = Math.round((stats.correct / stats.total) * 100);
+      scoreEl.textContent = `Encerts: ${stats.correct} / ${stats.total} (${percent}%)`;
+    }
+
+    function newQuestion() {
+      const pool = getFilteredCompounds();
+      const questionEl = document.getElementById("question-text");
+      const feedbackEl = document.getElementById("feedback");
+      const answerEl = document.getElementById("answer-input");
+      const answerLabel = document.getElementById("answer-label");
+
+      if (pool.length === 0) {
+        questionEl.textContent = "Activa almenys un tipus de compost (binari, hidròxid i/o altres).";
+        feedbackEl.textContent = "";
+        currentCompound = null;
+        answerEl.value = "";
+        answerEl.placeholder = "—";
+        answerLabel.textContent = "Resposta";
+        return;
+      }
+
+      currentCompound = pool[Math.floor(Math.random() * pool.length)];
+      currentMode = chooseMode();
+
+      let enunciat = "";
+      if (currentMode === "nameToFormula") {
+        enunciat = `Nom del compost: ${currentCompound.names[0]}`;
+        answerEl.placeholder = "Escriu la fórmula (ex: NaCl, Ca(OH)2)";
+        answerLabel.textContent = "Resposta (fórmula)";
+      } else {
+        enunciat = `Fórmula del compost: ${currentCompound.formula}`;
+        answerEl.placeholder = "Escriu el nom (ex: hidròxid de sodi)";
+        answerLabel.textContent = "Resposta (nom)";
+      }
+
+      questionEl.textContent = enunciat;
+      feedbackEl.textContent = "";
+      answerEl.value = "";
+      answerEl.focus();
+    }
+
+    function checkAnswer() {
+      const feedbackEl = document.getElementById("feedback");
+      const answerEl = document.getElementById("answer-input");
+
+      if (!currentCompound) {
+        feedbackEl.textContent = "Fes clic a «Nova pregunta» per començar.";
+        return;
+      }
+
+      const userRaw = answerEl.value.trim();
+      if (!userRaw) {
+        feedbackEl.textContent = "Escriu una resposta abans de comprovar.";
+        return;
+      }
+
+      let correct = false;
+
+      if (currentMode === "nameToFormula") {
+        const userFormula = userRaw.replace(/\s+/g, "");
+        const expectedFormula = currentCompound.formula.replace(/\s+/g, "");
+        correct = userFormula === expectedFormula;
+      } else {
+        const userName = normalizeName(userRaw);
+        const acceptedNames = currentCompound.names.map(normalizeName);
+        correct = acceptedNames.includes(userName);
+      }
+
+      stats.total++;
+      if (correct) stats.correct++;
+      updateScore();
+
+      if (correct) {
+        feedbackEl.textContent = "Correcte! 🎉";
+      } else {
+        if (currentMode === "nameToFormula") {
+          feedbackEl.innerHTML =
+            `Incorrecte. La fórmula correcta és: <strong>${currentCompound.formula}</strong>`;
+        } else {
+          const namesList = currentCompound.names.join(" / ");
+          feedbackEl.innerHTML =
+            `Incorrecte. Algunes respostes correctes serien: <strong>${namesList}</strong>`;
+        }
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const checkBtn = document.getElementById("check-btn");
+      const nextBtn = document.getElementById("next-btn");
+      const answerEl = document.getElementById("answer-input");
+      const typeBinary = document.getElementById("type-binary");
+      const typeHydroxide = document.getElementById("type-hydroxide");
+      const typeOther = document.getElementById("type-other");
+      const directionSelect = document.getElementById("direction-select");
+
+      checkBtn.addEventListener("click", checkAnswer);
+      nextBtn.addEventListener("click", newQuestion);
+
+      answerEl.addEventListener("keyup", (e) => {
+        if (e.key === "Enter") {
+          checkAnswer();
+        }
+      });
+
+      typeBinary.addEventListener("change", newQuestion);
+      typeHydroxide.addEventListener("change", newQuestion);
+      typeOther.addEventListener("change", newQuestion);
+      directionSelect.addEventListener("change", newQuestion);
+
+      updateScore();
+      newQuestion();
+    });
+  </script>
+</body>
+</html>
